@@ -46,12 +46,12 @@ h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:var(--gold);font-s
 .board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:26px 18px;max-width:700px;width:100%;margin-top:14px}
 .pol{background:#fffdf6;padding:10px 10px 6px;box-shadow:0 6px 14px #0004;cursor:pointer;border:0;transition:transform .3s;transform:rotate(var(--r))}
 .pol:hover{transform:rotate(0) scale(1.06)}
-.pol .ph{aspect-ratio:1;display:grid;place-items:center;font-size:2.6rem;background:var(--g)}
+.pol .ph{aspect-ratio:1;width:100%;display:block;object-fit:cover;background:var(--beige)}
 .pol span{display:block;font-family:'Caveat',cursive;font-size:1.25rem;color:var(--ink);padding-top:6px}
 #lb{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:60;padding:20px}
 #lb.on{display:grid}
 #lb .pol{transform:none;width:min(360px,90vw);cursor:default}
-#lb .ph{font-size:6rem}
+#lb .ph{aspect-ratio:auto;max-height:70vh;object-fit:contain}
 .player{background:var(--cream);color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 30px #0004;border:2px solid var(--gold)}
 .vinyl{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,var(--cherry) 0 22%,#111 23% 30%,#222 31% 34%,#111 35% 60%,#222 61% 63%,#111 64%);box-shadow:0 8px 20px #0006;display:grid;place-items:center;animation:spin 5s linear infinite;animation-play-state:paused}
 .vinyl.on{animation-play-state:running}.vinyl i{width:12px;height:12px;background:var(--cream);border-radius:50%}
@@ -66,6 +66,8 @@ h1,h2{font-family:'Great Vibes',cursive;font-weight:400;color:var(--gold);font-s
 .tl small{color:var(--cherry);letter-spacing:.1em}
 #final{background:radial-gradient(circle at 50% 30%,#7d1428,var(--burg) 75%)}
 .heart{width:min(300px,78vw);aspect-ratio:1;background:linear-gradient(135deg,#d96a80,#8c1c2e);clip-path:path('M150 270 C20 170 0 90 50 45 C95 5 135 35 150 70 C165 35 205 5 250 45 C300 90 280 170 150 270Z');display:grid;place-items:center;font-size:3.4rem;margin:10px 0;transform-origin:center;border:0}
+.heart{position:relative;overflow:hidden;width:min(480px,92vw);height:auto;aspect-ratio:10/9;clip-path:url(#heartclip)}
+.heart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 @media(max-width:340px){.heart{clip-path:none;border-radius:50%}}
 .secret{max-width:480px;font-family:'Caveat',cursive;font-size:1.6rem;margin-top:16px;opacity:0;transition:opacity 1.5s}.secret.on{opacity:1}
 nav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:40;display:none;gap:6px}
@@ -76,8 +78,9 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
 #load{position:fixed;inset:0;background:var(--burg);display:grid;place-items:center;z-index:100;transition:opacity .8s;color:var(--gold);font-size:2.4rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><clipPath id="heartclip" clipPathUnits="objectBoundingBox"><path transform="scale(0.003333,0.003704)" d="M150 270 C20 170 0 90 50 45 C95 5 135 35 150 70 C165 35 205 5 250 45 C300 90 280 170 150 270Z"/></clipPath></defs></svg>
 <div id="load" class="script">♥ loading ♥</div>
-<nav id="nav"><a href="#letter">Letter</a><a href="#date">Date</a><a href="#song">Song</a><a href="#memories">Memories</a><a href="#love">Love</a></nav>
+<nav id="nav"><a href="#date">Date</a><a href="#song">Song</a><a href="#letter">Letter</a><a href="#memories">Memories</a><a href="#love">Love</a></nav>
 <button id="top" aria-label="Back to top">↑</button>
  
 <section id="intro">
@@ -88,6 +91,24 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
 </section>
  
 <div id="hidden-sections">
+
+<section id="date">
+ <h2>Our Special Date</h2>
+ <div class="cal rv"><div class="top">JANUARY</div><div class="day">5</div><div class="yr">2027 · our 3rd anniversary</div></div>
+ <p class="hand" style="font-size:1.5rem;margin-bottom:14px">Three years of loving you—the most expensive blessing I've ever had.</p>
+ <div id="cd" class="count"></div>
+</section>
+ 
+<section id="song">
+ <h2>A Song That Reminds Me of You</h2>
+ <div class="player rv">
+  <div class="vinyl" id="vinyl"><i></i></div>
+  <b>Superpowers</b><small>Daniel Caesar</small>
+  <em id="songmsg" style="font-size:.85rem;color:var(--cherry);max-width:260px"></em>
+  <button class="btn" id="play">▶ Play</button>
+ </div>
+</section>
+
 <section id="letter" class="beige">
  <h2>Anniversary Letter</h2>
  <div class="letter rv">
@@ -106,24 +127,7 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
   <p>Forever yours, haihai ♥</p>
 
  </div>
- <button class="btn" onclick="go('date')">Continue our story ↓</button>
-</section>
- 
-<section id="date">
- <h2>Our Special Date</h2>
- <div class="cal rv"><div class="top">JANUARY</div><div class="day">5</div><div class="yr">2027 · our 3rd anniversary</div></div>
- <p class="hand" style="font-size:1.5rem;margin-bottom:14px">Three years of loving you—the most expensive blessing I've ever had.</p>
- <div id="cd" class="count"></div>
-</section>
- 
-<section id="song">
- <h2>A Song That Reminds Me of You</h2>
- <div class="player rv">
-  <div class="vinyl" id="vinyl"><i></i></div>
-  <b>Superpowers</b><small>Daniel Caesar</small>
-  <em id="songmsg" style="font-size:.85rem;color:var(--cherry);max-width:260px"></em>
-  <button class="btn" id="play">▶ Play</button>
- </div>
+ <button class="btn" onclick="go('memories')">Continue our story ↓</button>
 </section>
  
 <section id="memories" class="light">
@@ -137,21 +141,16 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
  <ol class="reasons rv" id="reasons"></ol>
 </section>
  
-<section id="story">
- <h2>Our Love Story</h2>
- <div class="tl" id="tl"></div>
-</section>
- 
 <section id="final">
  <h1>Happy 3rd Anniversary!</h1>
- <div class="heart" aria-label="Photo frame">📷</div>
+ <div class="heart" aria-label="Photo frame"><img src="assets/images/us.jpg" alt="Us" style="width:100%;height:100%;object-fit:cover"></div>
  <p style="max-width:460px">Three years, and I would choose you in every lifetime.</p>
  <button class="btn" id="reveal">Open one last message</button>
- <p class="secret" id="secret">I love you more than words, and I can't wait for every year still to come. ♥</p>
+ <p class="secret" id="secret">If there's one thing I'm always grateful for, it's getting to love you. loveu sm my babyy 🥵</p>
 </section>
 </div>
  
-<div id="lb"><div class="pol"><div class="ph" id="lbph"></div><span id="lbcap"></span></div></div>
+<div id="lb"><div class="pol"><img class="ph" id="lbimg" alt=""><span id="lbcap"></span></div></div>
  
 <script>
 const $=s=>document.querySelector(s);
@@ -172,15 +171,15 @@ $('#env').onclick=()=>{
  $('#env').classList.add('open');
  if(!playing)$('#play').click(); /* start the song when she opens the envelope */
  setTimeout(()=>{$('#hidden-sections').classList.add('on');$('#nav').classList.add('on');
-  document.querySelectorAll('.rv').forEach(e=>io.observe(e));go('letter')},1100)};
+  document.querySelectorAll('.rv').forEach(e=>io.observe(e));go('date')},1100)};
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.2});
  
 /* Countdown */
-const target=new Date(2026,0,5,0,0,0);
+const target=new Date('2027-01-05T22:00:00+08:00');
 /* Lock the envelope until the target moment; #preview in the URL bypasses it for testing */
 function updateLock(d){const open=d<=0||location.hash==='#preview';
  $('#env').classList.toggle('locked',!open);
- $('#hint').textContent=open?'Click the envelope to open your surprise.':'This surprise unlocks at 12:00 AM on January 5, 2027 💌';
+ $('#hint').textContent=open?'Click the envelope to open your surprise.':'This surprise unlocks at 10:00 PM on January 5, 2027 💌';
  $('#lockcd').textContent=open?'':[Math.floor(d/864e5)+'d',Math.floor(d/36e5)%24+'h',Math.floor(d/6e4)%60+'m',Math.floor(d/1e3)%60+'s'].join(' ')}
 function tick(){const d=target-new Date(),el=$('#cd');updateLock(d);
  if(d<=0){el.innerHTML='<h2>Happy Anniversary, my love! ♥</h2>';return}
@@ -188,11 +187,22 @@ function tick(){const d=target-new Date(),el=$('#cd');updateLock(d);
  el.innerHTML=v.map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('')}
 tick();setInterval(tick,1000);
  
-/* Gallery */
-const mem=[['Our first date','🌹','#e7b7c0,#c98a96'],['Sunday coffee','☕','#e8d8bd,#c2a15a'],['That road trip','🚗','#d9a0a8,#8c1c2e'],['Golden sunset','🌅','#f1cf9b,#c98a96'],['Dancing in the kitchen','💃','#c98a96,#5a0f1e'],['Just us','💞','#f6ecd9,#e7b7c0']];
-$('#board').innerHTML=mem.map((m,i)=>`<button class="pol" style="--r:${[-4,3,-2,5,-5,2][i]}deg" data-i="${i}"><div class="ph" style="--g:linear-gradient(135deg,${m[2]})">${m[1]}</div><span>${m[0]}</span></button>`).join('');
+/* Gallery: list your photos here as [file, caption]. Add, remove or reorder rows freely. */
+const mem=[
+ ['assets/images/photo(1).jpg','awkward pa kaayo ta diri ahahha'],
+ ['assets/images/photo(3).jpg','hehe cute'],
+ ['assets/images/photo(7).jpg','cute cute cute'],
+ ['assets/images/photo(5).jpg','after mag pinaaakay 😜'],
+ ['assets/images/photo(14).jpg','mga risktaker ahaha'],
+ ['assets/images/photo(13).jpg','Just us being us'],
+ ['assets/images/photo(8).jpg','ur debut'],
+ ['assets/images/photo(12).jpg','eyy angas'],
+ ['assets/images/photo(6).jpg','simple but genuine']
+];
+const tilt=[-4,3,-2,5,-5,2];
+$('#board').innerHTML=mem.map((m,i)=>`<button class="pol" style="--r:${tilt[i%6]}deg" data-i="${i}"><img class="ph" src="${m[0]}" alt="${m[1]}" loading="lazy"><span>${m[1]}</span></button>`).join('');
 $('#board').onclick=e=>{const b=e.target.closest('.pol');if(!b)return;const m=mem[b.dataset.i];
- $('#lbph').textContent=m[1];$('#lbph').style.background=`linear-gradient(135deg,${m[2]})`;$('#lbcap').textContent=m[0];$('#lb').classList.add('on')};
+ $('#lbimg').src=m[0];$('#lbcap').textContent=m[1];$('#lb').classList.add('on')};
 $('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')};
 addEventListener('keydown',e=>e.key==='Escape'&&$('#lb').classList.remove('on'));
  
@@ -210,10 +220,7 @@ $('#play').onclick=()=>{playing=!playing;
 /* Reasons */
 ["The way you laugh, especially when you're genuinely happy.","How caring and thoughtful you are, even in the smallest ways.","Your beautiful eyes (yes, I really, really love your eyes).","The way you always give your best in everything you do.","Your patience, even when I'm stubborn hehe.","Your little quirks and silly moments that make you uniquely you.","How passionate you are about the things you love.","YOUR EYES. I KNOW I ALREADY SAID THIS AND I MEAN IT.","How you never stop learning, trying, and becoming a better version of yourself.","Simply because you're you, and there's so much about you to love."].forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#reasons').append(li)});
  
-/* Timeline */
-[['2024','When we first met','A moment I did not know would change everything.',-1.5],['Jan 5, 2024','Our story begins','The day we made it ours.',1.2],['2025','Our favorite adventures','Trips, laughter, and inside jokes.',-1],['2026','Growing together','Still choosing each other every day.',1.5]].forEach(m=>{
- $('#tl').insertAdjacentHTML('beforeend',`<div class="m rv" style="--r:${m[3]}deg"><small>${m[0]}</small><h3 class="hand" style="font-size:1.6rem">${m[1]}</h3><p>${m[2]}</p></div>`)});
- 
+
 /* Finale */
 $('#reveal').onclick=()=>{$('#secret').classList.add('on');for(let i=0;i<25;i++)setTimeout(petal,i*80);$('#reveal').style.display='none'};
  
@@ -221,4 +228,3 @@ $('#reveal').onclick=()=>{$('#secret').classList.add('on');for(let i=0;i<25;i++)
 addEventListener('scroll',()=>{$('#top').style.display=scrollY>600?'block':'none'});
 $('#top').onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 </script></body></html>
- 
