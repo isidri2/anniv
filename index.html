@@ -77,6 +77,16 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
 .rv{opacity:0;transform:translateY(24px);transition:.9s}.rv.in{opacity:1;transform:none}
 #load{position:fixed;inset:0;background:var(--burg);display:grid;place-items:center;z-index:100;transition:opacity .8s;color:var(--gold);font-size:2.4rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+#rose{position:fixed;inset:0;z-index:70;display:none;background:radial-gradient(circle at 50% 40%,#5a1022,#1a0409 75%)}
+#rose.on{display:block}
+#rc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.rhud{position:absolute;left:16px;top:calc(16px + env(safe-area-inset-top,0px));pointer-events:none;color:var(--gold)}
+.rhud b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+.rhud span{font-size:.9rem;color:var(--pink)}
+.rcap{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;padding:0 18px}
+#rmsg{font-family:'Caveat',cursive;font-size:1.5rem;margin-bottom:10px;opacity:0;transition:opacity 1.5s}
+#rmsg.on{opacity:1}
+.rcap .btn{margin:4px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><clipPath id="heartclip" clipPathUnits="objectBoundingBox"><path transform="scale(0.003333,0.003704)" d="M150 270 C20 170 0 90 50 45 C95 5 135 35 150 70 C165 35 205 5 250 45 C300 90 280 170 150 270Z"/></clipPath></defs></svg>
 <div id="load" class="script">♥ loading ♥</div>
@@ -150,7 +160,18 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
  <p class="secret" id="secret">If there's one thing I'm always grateful for, it's getting to love you. loveu sm my babyy 🥵</p>
 </section>
 </div>
- 
+
+<div id="rose">
+ <canvas id="rc"></canvas>
+ <div class="rhud"><b id="rn">0</b><span id="rl">0 languages</span></div>
+ <div class="rcap">
+  <p id="rmsg">If there's one thing I'm always grateful for, it's getting to love you. loveu sm my babyy 🥵</p>
+  <button class="btn" id="rdive">Dive into the petals</button>
+  <button class="btn" id="rclose">Back</button>
+ </div>
+</div>
+<script src="rose.js"></script>
+
 <div id="lb"><div class="pol"><img class="ph" id="lbimg" alt=""><span id="lbcap"></span></div></div>
  
 <script>
@@ -223,7 +244,7 @@ $('#play').onclick=()=>{playing=!playing;
  
 
 /* Finale */
-$('#reveal').onclick=()=>{$('#secret').classList.add('on');for(let i=0;i<25;i++)setTimeout(petal,i*80);$('#reveal').style.display='none'};
+$('#reveal').onclick=()=>{$('#secret').classList.add('on');for(let i=0;i<25;i++)setTimeout(petal,i*80);openRose()};
  
 /* Back to top */
 addEventListener('scroll',()=>{$('#top').style.display=scrollY>600?'block':'none'});
