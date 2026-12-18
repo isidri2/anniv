@@ -120,7 +120,7 @@ nav a,#top{background:#3b0a14dd;color:var(--gold);border:1px solid var(--gold);b
   
   <p>Three years later, I'm really glad that you said yes that day. Who would've thought that a random hangout would turn into three beautiful years of us hehe. We've shared so many memories, experienced different things, and grown together along the way. And even though things weren't always perfect, I'm still thankful that I got to meet you, get to know you, and be part of your life.</p>
 
-  <p>I hope you know how much you mean to me and how grateful I am to have you in my life. Thank you for being part of my days, for staying through thick and thin, and for and for being patient with me, even when though I'm stubborn and a little difficult sometimes (ohlol) hehe.  I know I'm not always easy to deal with, but I really appreciate you for understanding me and accepting me as I am. </p>
+  <p>I hope you know how much you mean to me and how grateful I am to have you in my life. Thank you for being part of my days, for staying through thick and thin, and for being patient with me, even though I'm stubborn and a little difficult sometimes (ohlol) hehe.  I know I'm not always easy to deal with, but I really appreciate you for understanding me and accepting me as I am. </p>
     
   <p>Through everything, I hope you know that you can always count on me, just as I'll always count on you. I'll always support you in whatever you do (except drugs), congratulate you on every little and big achievements, and remind you that you can do anything you set your mind to. I'll be here to celebrate your wins, encourage you when things get tough, and love you through every version of yourself. I hope you never doubt that you have someone who will always be rooting for you. I love you, unconditionally. <3 </p>
 
@@ -175,7 +175,7 @@ $('#env').onclick=()=>{
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.2});
  
 /* Countdown */
-const target=new Date('2027-01-05T22:00:00+08:00');
+const target=new Date('2027-01-05T22:00:00+08:00');#preview
 /* Lock the envelope until the target moment; #preview in the URL bypasses it for testing */
 function updateLock(d){const open=d<=0||location.hash==='#preview';
  $('#env').classList.toggle('locked',!open);
