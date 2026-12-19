@@ -7,7 +7,7 @@ const N=matchMedia('(pointer:coarse)').matches?500000:1100000; /* how many words
 const GLOW=.125*Math.sqrt(220000/N),SIZE=.27; /* tuning: GLOW = brightness, SIZE = size of each word */
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);const farPR=matchMedia('(pointer:coarse)').matches?1:basePR;let curPR=basePR,lastZ=0,lastR=0,lvl=0,fcount=0,ema=0;const FR=[1,.8,.62,.48,.36,.28];
+let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);const farPR=matchMedia('(pointer:coarse)').matches?1:basePR;let curPR=basePR,lastZ=0,lastR=0,lvl=0,fcount=0,ema=0,frozen=false,settled=false,lodOn=-1;const LODF=matchMedia('(pointer:coarse)').matches?.6:.45,lodPR=matchMedia('(pointer:coarse)').matches?1:Math.min(basePR,1.5);const FR=[1,.8,.62,.48,.36,.28];
 const zoom=f=>{lastZ=performance.now();zt=Math.max(1.8,Math.min(S?S.base*1.3:14,zt*f))};
 const R=Math.random;
 const H=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -146,7 +146,7 @@ function build(){
  rd.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
  const out={mat,cam,rd,scene,geo,n:G.n,base:8};
  const rs=()=>{const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  mat.uniforms.uK.value=h*rd.getPixelRatio()*.9;out.base=Math.max(9.5,7/(w/h))};
+  mat.uniforms.uK.value=h*rd.getPixelRatio()*.9;settled=false;out.base=Math.max(9.5,7/(w/h))};
  addEventListener('resize',rs);rs();out.setPR=v=>{rd.setPixelRatio(v);rs()};
  cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptr.size===2){const a=[...ptr.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);pmx=(a[0][0]+a[1][0])/2;pmy=(a[0][1]+a[1][1])/2}});
  const up=e=>{ptr.delete(e.pointerId)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -164,17 +164,21 @@ function build(){
 function loop(now){
  raf=requestAnimationFrame(loop);
  const el=(now-t0)/1000,p=reduce?1:Math.min(1,el/8),e=1-Math.pow(1-p,2);
- const idle=p>=1&&ptr.size===0&&Math.abs(zt-dist)<.02;if(idle&&now-lastR<30)return;
- const dt=now-lastR;lastR=now;
+ const moving=ptr.size>0||Math.abs(zt-dist)>.02||performance.now()-lastZ<350;
+ if(p>=1&&!moving&&settled&&reduce)return;
  S.mat.uniforms.uP.value=e*1.2;S.mat.uniforms.uTime.value=el;
- $('#rn').textContent=Math.floor(e*S.n*FR[lvl]).toLocaleString('en-US');
+ $('#rn').textContent=Math.floor(e*S.n).toLocaleString('en-US');
  $('#rl').textContent=Math.ceil(e*P.length)+' languages';
  if(p>=1)$('#rmsg').classList.add('on');
  dist+=(zt-dist)*.12;
- const want=(ptr.size>0||Math.abs(zt-dist)>.02||performance.now()-lastZ<350)?1:(dist<S.base*.55?basePR:farPR);if(want!==curPR){curPR=want;S.setPR(want)}
- const ry=curRy=ryU+(reduce?0:Math.sin(el*.35)*.45);
+ const sway=reduce?0:Math.sin(el*.35)*.45;
+ const lod=(p<1||moving||!reduce)?1:0;
+ if(lod!==lodOn){lodOn=lod;S.geo.setDrawRange(0,lod?Math.floor(S.n*LODF):S.n);S.mat.uniforms.uS.value=lod?SIZE*Math.pow(1/LODF,.25):SIZE;S.mat.uniforms.uG.value=lod?GLOW/Math.sqrt(LODF):GLOW}
+ const want=lod?lodPR:basePR;if(want!==curPR){curPR=want;S.setPR(want)}
+ const ry=curRy=ryU+sway;
  S.cam.position.set(fx+Math.sin(ry)*Math.cos(rx)*dist,fy+Math.sin(rx)*dist,fz+Math.cos(ry)*Math.cos(rx)*dist);
- S.cam.lookAt(fx,fy,fz);S.rd.render(S.scene,S.cam)}
+ S.cam.lookAt(fx,fy,fz);S.rd.render(S.scene,S.cam);
+ settled=p>=1&&!moving}
 
 function close(){cancelAnimationFrame(raf);$('#rose').classList.remove('on');document.body.style.overflow=''}
 
@@ -183,7 +187,7 @@ window.openRose=async function(){
  $('#rmsg').classList.remove('on');
  try{await loadThree();$('#rl').textContent='Preparing\u2026';await new Promise(r=>setTimeout(r,60));if(!S)S=build()}
  catch(e){$('#rl').textContent='Could not load the 3D bouquet (check your connection)';$('#rmsg').classList.add('on');return}
- dist=zt=S.base;fx=0;fy=-.5;fz=0;
+ dist=zt=S.base;fx=0;fy=-.5;fz=0;frozen=false;settled=false;lodOn=-1;
  t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
 
 document.addEventListener('DOMContentLoaded',()=>{
