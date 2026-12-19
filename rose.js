@@ -7,7 +7,7 @@ const N=matchMedia('(pointer:coarse)').matches?500000:1200000; /* how many words
 const GLOW=.125*Math.sqrt(220000/N),SIZE=.27; /* tuning: GLOW = brightness, SIZE = size of each word */
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);let curPR=basePR,lastZ=0;
+let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);const farPR=matchMedia('(pointer:coarse)').matches?1:basePR;let curPR=basePR,lastZ=0,lastR=0;
 const zoom=f=>{lastZ=performance.now();zt=Math.max(1.8,Math.min(S?S.base*1.3:14,zt*f))};
 const R=Math.random;
 const H=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -133,7 +133,7 @@ function build(){
   void main(){vec3 p=position;p.y+=.02*sin(uTime+p.x*4.);vec4 m=modelViewMatrix*vec4(p,1.);
   float s=smoothstep(aT,aT+.06,uP);vC=aCell;vCol=aCol;vA=s;
   float sz=uK*aSz*s*uS/(-m.z),lim=uK*.014,hh=fract(sin(dot(position,vec3(12.9898,78.233,37.719)))*43758.5453);if(sz>lim&&hh>lim*lim/(sz*sz))sz=0.;gl_PointSize=sz;gl_Position=sz<.5?vec4(2.,2.,2.,1.):projectionMatrix*m;}`,
-  fragmentShader:`uniform sampler2D uTex;uniform float uG;varying float vC;varying float vA;varying vec3 vCol;
+  fragmentShader:`precision mediump float;uniform sampler2D uTex;uniform float uG;varying float vC;varying float vA;varying vec3 vCol;
   void main(){float cx=mod(vC,${COLS}.),cy=floor(vC/${COLS}.);
   vec2 uv=(vec2(cx,${ROWS}.-1.-cy)+gl_PointCoord*vec2(1.,-1.)+vec2(0.,1.))/vec2(${COLS}.,${ROWS}.);
   float a=texture2D(uTex,uv).a;if(a<.05||vA<.01)discard;gl_FragColor=vec4(vCol*1.2,a*uG);}`});
@@ -162,12 +162,13 @@ function build(){
 function loop(now){
  raf=requestAnimationFrame(loop);
  const el=(now-t0)/1000,p=reduce?1:Math.min(1,el/8),e=1-Math.pow(1-p,2);
+ if(p>=1&&ptr.size===0&&Math.abs(zt-dist)<.02&&now-lastR<30)return;lastR=now;
  S.mat.uniforms.uP.value=e*1.2;S.mat.uniforms.uTime.value=el;
  $('#rn').textContent=Math.floor(e*S.n).toLocaleString('en-US');
  $('#rl').textContent=Math.ceil(e*P.length)+' languages';
  if(p>=1)$('#rmsg').classList.add('on');
  dist+=(zt-dist)*.12;
- const want=(ptr.size>0||Math.abs(zt-dist)>.02||performance.now()-lastZ<350)?1:basePR;if(want!==curPR){curPR=want;S.setPR(want)}
+ const want=(ptr.size>0||Math.abs(zt-dist)>.02||performance.now()-lastZ<350)?1:(dist<S.base*.55?basePR:farPR);if(want!==curPR){curPR=want;S.setPR(want)}
  const ry=curRy=ryU+(reduce?0:Math.sin(el*.35)*.45);
  S.cam.position.set(fx+Math.sin(ry)*Math.cos(rx)*dist,fy+Math.sin(rx)*dist,fz+Math.cos(ry)*Math.cos(rx)*dist);
  S.cam.lookAt(fx,fy,fz);S.rd.render(S.scene,S.cam)}
