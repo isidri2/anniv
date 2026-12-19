@@ -3,11 +3,11 @@
 const P=["I love you","Te quiero","Je t’aime","Ich liebe dich","Ti amo","Eu te amo","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Rakastan sinua","Kocham cię","Miluji tě","Szeretlek","Te iubesc","Σ’ αγαπώ","Я тебя люблю","Я тебе кохаю","Seni seviyorum","أحبك","אני אוהב אותך","دوستت دارم","मैं तुमसे प्यार करता हूँ","আমি তোমাকে ভালোবাসি","நான் உன்னை காதலிக்கிறேன்","నేను నిన్ను ప్రేమిస్తున్నాను","ฉันรักเธอ","Anh yêu em","Aku cinta kamu","Mahal kita","我爱你","愛してる","사랑해요","Nakupenda","Ngiyakuthanda","Ek is lief vir jou","Tá grá agam duit","Dw i’n dy garu di","Tha gaol agam ort","Ég elska þig","Te amo","Mi amas vin","Kei te aroha au ki a koe","Aloha au iā ʻoe","Ou te alofa ia te oe","T’estimo","Maite zaitut","Volim te","Jeg elsker dig",
 "Ľúbim ťa","Ljubim te","Волим те","Обичам те","Те сакам","Я цябе кахаю","Aš tave myliu","Es tevi mīlu","Ma armastan sind","Të dua","Inħobbok","Ech hunn dech gär","Eg elski teg","Quérote","T’aimi","Da garout a ran","Ti tengu caru","Jau t’am","Ik hâld fan dy","איך האַב דיך ליב","მიყვარხარ","Ես քեզ սիրում եմ","Mən səni sevirəm","Мен сені сүйемін","Men seni sevaman","Мен сени сүйөм","Ман туро дӯст медорам","Men seni söýýärin","Би чамд хайртай","Мин сине яратам","زه تا سره مینه کوم","Ez te hez dikim","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ","હું તને પ્રેમ કરું છું","मी तुझ्यावर प्रेम करतो","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","म तिमीलाई माया गर्छु","මම ඔබට ආදරෙයි","মই তোমাক ভাল পাওঁ","ချစ်တယ်","ខ្ញុំស្រលាញ់អ្នក","ຂ້ອຍຮັກເຈົ້າ","我鍾意你","Aku tresna karo kowe","Abdi bogoh ka anjeun","Gihigugma tika","ʻOku ou ʻofa ʻia koe","Au domoni iko","Tiako ianao","እወድሻለሁ","Waan ku jeclahay","Ina son ka","Mo nífẹ̀ ẹ́","A hụrụ m gị n’anya","Ndinokuda","Ndiyakuthanda","Kea o rata","Ndagukunda","Maa ngi lay bëgg","Mwen renmen w","Munani","Rohayhu","Ua here au ia oe","Ayóó ánííníshní","अहं त्वां प्रेम करोमि","Ndimakukonda","Ke a go rata","Mi stima bo"];
 const COLS=11,ROWS=11,CS=128;
-const N=matchMedia('(pointer:coarse)').matches?500000:1200000; /* how many words: phones / computers */
+const N=matchMedia('(pointer:coarse)').matches?500000:800000; /* how many words: phones / computers */
 const GLOW=.125*Math.sqrt(220000/N),SIZE=.27; /* tuning: GLOW = brightness, SIZE = size of each word */
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);const farPR=matchMedia('(pointer:coarse)').matches?1:basePR;let curPR=basePR,lastZ=0,lastR=0;
+let S=null,raf=0,t0=0,dist=9,zt=9,ryU=0,rx=.12,curRy=0,fx=0,fy=-.5,fz=0;const ptr=new Map();let pd=0,pmx=0,pmy=0;const basePR=Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2);const farPR=matchMedia('(pointer:coarse)').matches?1:basePR;let curPR=basePR,lastZ=0,lastR=0,lvl=0,fcount=0,ema=0;const FR=[1,.8,.62,.48,.36,.28];
 const zoom=f=>{lastZ=performance.now();zt=Math.max(1.8,Math.min(S?S.base*1.3:14,zt*f))};
 const R=Math.random;
 const H=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -106,6 +106,8 @@ function gen(){
  const wsum=FL.reduce((a,f)=>a+fw(f),0);
  FL.forEach((f,i)=>{lily(f,.78*N*fw(f)/wsum,.15+.55*i/(FL.length-1),put);stem(f,Math.floor(.14*N/FL.length),put)});
  leaves(Math.floor(.08*N/7),put);
+ for(let i=n-1;i>0;i--){const j=(R()*(i+1))|0;for(let k=0;k<3;k++){let a=pos[i*3+k];pos[i*3+k]=pos[j*3+k];pos[j*3+k]=a;a=col[i*3+k];col[i*3+k]=col[j*3+k];col[j*3+k]=a}
+  let a=cel[i];cel[i]=cel[j];cel[j]=a;a=T[i];T[i]=T[j];T[j]=a;a=sz[i];sz[i]=sz[j];sz[j]=a}
  return{pos:pos.slice(0,n*3),cel:cel.slice(0,n),T:T.slice(0,n),col:col.slice(0,n*3),sz:sz.slice(0,n),n};
 }
 
@@ -127,7 +129,7 @@ function build(){
  geo.setAttribute('aT',new THREE.BufferAttribute(G.T,1));
  geo.setAttribute('aCol',new THREE.BufferAttribute(G.col,3));
  geo.setAttribute('aSz',new THREE.BufferAttribute(G.sz,1));
- const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ const mat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
   uniforms:{uTex:{value:tex},uP:{value:0},uK:{value:300},uTime:{value:0},uS:{value:SIZE},uG:{value:GLOW}},
   vertexShader:`attribute float aCell,aT,aSz;attribute vec3 aCol;uniform float uP,uK,uTime,uS;varying float vC,vA;varying vec3 vCol;
   void main(){vec3 p=position;p.y+=.02*sin(uTime+p.x*4.);vec4 m=modelViewMatrix*vec4(p,1.);
@@ -140,9 +142,9 @@ function build(){
  const scene=new THREE.Scene();scene.add(new THREE.Points(geo,mat));
  const cam=new THREE.PerspectiveCamera(50,1,.05,60);
  const cv=$('#rc');
- const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ const rd=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true,depth:false,stencil:false,powerPreference:'high-performance'});
  rd.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
- const out={mat,cam,rd,scene,n:G.n,base:8};
+ const out={mat,cam,rd,scene,geo,n:G.n,base:8};
  const rs=()=>{const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   mat.uniforms.uK.value=h*rd.getPixelRatio()*.9;out.base=Math.max(9.5,7/(w/h))};
  addEventListener('resize',rs);rs();out.setPR=v=>{rd.setPixelRatio(v);rs()};
@@ -162,9 +164,11 @@ function build(){
 function loop(now){
  raf=requestAnimationFrame(loop);
  const el=(now-t0)/1000,p=reduce?1:Math.min(1,el/8),e=1-Math.pow(1-p,2);
- if(p>=1&&ptr.size===0&&Math.abs(zt-dist)<.02&&now-lastR<30)return;lastR=now;
+ const idle=p>=1&&ptr.size===0&&Math.abs(zt-dist)<.02;if(idle&&now-lastR<30)return;
+ const dt=now-lastR;lastR=now;
+ if(dt<500&&el>2){ema=ema?ema*.9+dt*.1:dt;if(++fcount>45&&ema>(idle?50:28)&&lvl<5){lvl++;fcount=0;ema=0;S.geo.setDrawRange(0,Math.floor(S.n*FR[lvl]));S.mat.uniforms.uS.value=SIZE*Math.pow(1.08,lvl)}}
  S.mat.uniforms.uP.value=e*1.2;S.mat.uniforms.uTime.value=el;
- $('#rn').textContent=Math.floor(e*S.n).toLocaleString('en-US');
+ $('#rn').textContent=Math.floor(e*S.n*FR[lvl]).toLocaleString('en-US');
  $('#rl').textContent=Math.ceil(e*P.length)+' languages';
  if(p>=1)$('#rmsg').classList.add('on');
  dist+=(zt-dist)*.12;
