@@ -169,7 +169,7 @@ function loop(now){
  S.mat.uniforms.uP.value=e*1.2;S.mat.uniforms.uTime.value=el;
  $('#rn').textContent=Math.floor(e*S.n).toLocaleString('en-US');
  $('#rl').textContent=Math.ceil(e*P.length)+' languages';
- if(p>=1)$('#rmsg').classList.add('on');
+ if(p>=1){$('#rmsg').classList.add('on');const sb=$('#rsub');if(sb.style.opacity!=='1'){sb.textContent='\u201cI love you\u201d\nin '+S.n.toLocaleString('en-US')+' words\nin different languages';sb.style.opacity=1}}
  dist+=(zt-dist)*.12;
  const sway=reduce?0:Math.sin(el*.35)*.45;
  const lod=(p<1||moving||!reduce)?1:0;
@@ -185,6 +185,8 @@ function close(){cancelAnimationFrame(raf);$('#rose').classList.remove('on');doc
 window.openRose=async function(){
  $('#rose').classList.add('on');document.body.style.overflow='hidden';
  $('#rmsg').classList.remove('on');
+ if(!$('#rsub')){const d=document.createElement('div');d.id='rsub';d.style.cssText='margin-top:6px;font-size:.95rem;font-style:italic;color:#e8c9d0;max-width:min(320px,80vw);line-height:1.3;white-space:pre-line;opacity:0;transition:opacity 1.5s';$('.rhud').appendChild(d)}
+ $('#rsub').style.opacity=0;
  try{await loadThree();$('#rl').textContent='Preparing\u2026';await new Promise(r=>setTimeout(r,60));if(!S)S=build()}
  catch(e){$('#rl').textContent='Could not load the 3D bouquet (check your connection)';$('#rmsg').classList.add('on');return}
  dist=zt=S.base;fx=0;fy=-.5;fz=0;frozen=false;settled=false;lodOn=-1;
