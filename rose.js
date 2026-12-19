@@ -166,7 +166,6 @@ function loop(now){
  const el=(now-t0)/1000,p=reduce?1:Math.min(1,el/8),e=1-Math.pow(1-p,2);
  const idle=p>=1&&ptr.size===0&&Math.abs(zt-dist)<.02;if(idle&&now-lastR<30)return;
  const dt=now-lastR;lastR=now;
- if(dt<500&&el>2){ema=ema?ema*.9+dt*.1:dt;if(++fcount>45&&ema>(idle?50:28)&&lvl<5){lvl++;fcount=0;ema=0;S.geo.setDrawRange(0,Math.floor(S.n*FR[lvl]));S.mat.uniforms.uS.value=SIZE*Math.pow(1.08,lvl)}}
  S.mat.uniforms.uP.value=e*1.2;S.mat.uniforms.uTime.value=el;
  $('#rn').textContent=Math.floor(e*S.n*FR[lvl]).toLocaleString('en-US');
  $('#rl').textContent=Math.ceil(e*P.length)+' languages';
